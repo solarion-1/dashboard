@@ -25,7 +25,7 @@ select,input,button{font:inherit}select,input{width:100%;background:#0b1424;bord
 <aside class="panel">
 <h2>AI engines</h2><div class="provider-list" id="providers"><div class="muted">Checking available providers…</div></div>
 <label for="mode">Choose an engine</label><select id="mode"><option value="auto">Auto — best available</option><option value="council">AI Council — compare models</option><option value="gemini">Gemini</option><option value="groq">Groq</option><option value="openrouter">OpenRouter</option><option value="openai">OpenAI</option><option value="anthropic">Claude</option><option value="xai">Grok</option><option value="ollama">Ollama (this computer)</option></select>
-<div id="localOptions" hidden><label for="ollamaModel">Local Ollama model</label><input id="ollamaModel" value="qwen2.5:3b" placeholder="e.g. qwen2.5:3b"><label for="ollamaUrl">Ollama address</label><input id="ollamaUrl" value="http://localhost:11434"></div>
+<div id="localOptions" hidden><label for="ollamaModel">Local Ollama model</label><input id="ollamaModel" value="qwen2.5:1.5b" placeholder="e.g. qwen2.5:3b"><label for="ollamaUrl">Ollama address</label><input id="ollamaUrl" value="http://localhost:11434"></div>
 <button class="secondary" id="refresh" style="width:100%;margin-top:14px">Refresh providers</button>
 <p class="note">Cloud providers only appear as ready after their API keys are configured securely in Supabase. Ollama runs separately on your PC.</p>
 </aside>
@@ -52,7 +52,7 @@ async function send(){const message=$("prompt").value.trim();if(!message)return;
 try{let result;
 if(mode==="ollama"){
  const base=$("ollamaUrl").value.trim().replace(/\/$/,"");const model=$("ollamaModel").value.trim();if(!model)throw Error("Enter an Ollama model name.");
- const r=await fetch(base+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model,messages:history.map(m=>({role:m.role,content:m.content})),stream:false,options:{num_ctx:8192}})});
+ const r=await fetch(base+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model,messages:history.map(m=>({role:m.role,content:m.content})),stream:false,options:{num_ctx:4096}})});
  const d=await r.json();if(!r.ok)throw Error(d.error||"Ollama request failed. Check that Ollama is running and allows this website.");result={content:d.message?.content||"",provider:"Ollama · "+model};
 }else{
  const r=await fetch(ENDPOINT,{method:"POST",headers:headers(),body:JSON.stringify({action:"chat",message,history:history.slice(0,-1),provider:mode,deviceKey:deviceKey()})});
